@@ -1,0 +1,38 @@
+{
+  "name": "Convert-in",
+  "short_name": "Convert-in",
+  "description": "Ubah video MP4 jadi audio MP3 atau WAV langsung di perangkat.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "lang": "id",
+  "categories": [
+    "utilities",
+    "music",
+    "multimedia"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

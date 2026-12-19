@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Convert-in" />
+  <meta name="description" content="Ubah video MP4 jadi audio MP3 atau WAV langsung di perangkat." />
+  <title>Convert-in — MP4 ke MP3 & WAV</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #1a1e26;
+      --surface-high: #232833;
+      --surface-highest: #2d3442;
+      --outline: #384050;
+      --text: #e6e9f2;
+      --text-muted: #9aa4b8;
+      --primary: #a8c7fa;
+      --primary-container: #203a60;
+      --on-primary: #062e6f;
+      --on-primary-container: #d3e3fd;
+      --secondary: #7fcfff;
+      --success: #8ee0a1;
+      --success-bg: #152f1e;
+      --warn: #ffd27d;
+      --warn-bg: #33260e;
+      --error: #ffb4ab;
+      --error-bg: #3b1715;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Roboto", "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100dvh;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      border: 1px solid rgba(168, 199, 250, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-local {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-high);
+      color: var(--secondary);
+      border: 1px solid var(--outline);
+      white-space: nowrap;
+    }
+
+    .btn-install-pill {
+      border: 1px solid rgba(168, 199, 250, 0.35);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-install-pill.hidden { display: none; }
+    .btn-install-pill:active { transform: scale(0.97); }
+
+    /* Install Promo Banner */
+    .install-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #1b2f4f, #1a2232);
+      border: 1px solid rgba(168, 199, 250, 0.3);
+      box-shadow: var(--shadow);
+    }
+    .install-card.show { display: flex; }
+
+    .install-text {
+      min-width: 0;
+    }
+    .install-text strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--on-primary-container);
+    }
+    .install-text small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .install-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Notice Banner */
+    .banner {
+      display: none;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+    }
+    .banner.show { display: flex; }
+    .banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: rgba(255, 210, 125, 0.25);
+    }
+    .banner.info {
+      background: rgba(32, 58, 96, 0.55);
+      color: var(--on-primary-container);
+      border-color: rgba(168, 199, 250, 0.28);
+    }
+    .banner.error {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: rgba(255, 180, 171, 0.25);
+    }
+    .banner.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(142, 224, 161, 0.25);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card.hidden { display: none; }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-chip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(168, 199, 250, 0.12);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Upload Zone */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--outline);
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone:active { transform: scale(0.99); }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(32, 58, 96, 0.45);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+    }
+
+    .dropzone strong {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .dropzone span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* File Info Pills */
+    .file-meta {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-high);
+    }
+    .file-meta.show { display: flex; }
+
+    .file-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-highest);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Decoding loader */
+    .decoding-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      padding: 4px 2px;
+    }
+    .decoding-row.show { display: flex; }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(168, 199, 250, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Waveform & Trim */
+    .wave-wrap {
+      position: relative;
+      height: 112px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #131720;
+      border: 1px solid var(--outline);
+      touch-action: none;
+      user-select: none;
+    }
+
+    canvas#waveform {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trim-mask {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(8, 11, 16, 0.68);
+      pointer-events: none;
+    }
+
+    .trim-window {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      background: rgba(168, 199, 250, 0.08);
+      pointer-events: none;
+    }
+
+    .handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      margin-left: -14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: none;
+      z-index: 4;
+      outline: none;
+    }
+
+    .handle:focus-visible .handle-bar {
+      box-shadow: 0 0 0 3px var(--secondary);
+    }
+
+    .handle-bar {
+      width: 5px;
+      height: 44px;
+      border-radius: 4px;
+      background: var(--primary);
+      box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.8);
+    }
+
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--secondary);
+      pointer-events: none;
+      display: none;
+      z-index: 3;
+    }
+    .playhead.show { display: block; }
+
+    .trim-times {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .time-box {
+      background: var(--surface-high);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .time-box label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .time-box span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trim-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Controls */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-high);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .seg-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .bitrate-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .rate-btn {
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-btn.active {
+      border-color: var(--primary);
+      background: rgba(168, 199, 250, 0.16);
+      color: var(--primary);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-high);
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .input-wrap input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input-ext {
+      padding: 0 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--surface-highest);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-high);
+    }
+
+    .switch-row strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .switch-row small {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: var(--surface-highest);
+      border: 1.5px solid var(--outline);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3.5px;
+      top: 3.5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: 0.2s;
+    }
+
+    .toggle input:checked + .slider {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .toggle input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--on-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 13px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-tonal {
+      background: var(--surface-highest);
+      color: var(--text);
+      border: 1px solid var(--outline);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-icon-close {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-wrap.show { display: flex; }
+
+    .progress-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-highest);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.08s linear;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Output Card */
+    audio#player {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .output-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .output-actions.single { grid-template-columns: 1fr; }
+
+    .hint-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+  </style>
+  <!-- MP3 encoder (cached by sw.js for offline use after first online load; falls back to WAV 16-bit PCM) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" crossorigin="anonymous" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9v6M8 5.5v13M12 7.5v9M16 3.5v17M20 8.5v7" stroke="#d3e3fd" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Convert-in</h1>
+          <p>Ubah video MP4 jadi audio MP3 / WAV</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-install-top" type="button" class="btn-install-pill hidden">
+          &#128242; Pasang
+        </button>
+        <span id="status-badge" class="badge-local">100% Lokal</span>
+      </div>
+    </header>
+
+    <!-- One-tap PWA install banner (auto-shown when Chrome fires beforeinstallprompt) -->
+    <div id="install-card" class="install-card" role="region" aria-label="Pasang aplikasi">
+      <div class="install-text">
+        <strong>Pasang Convert-in di Layar Utama</strong>
+        <small>Buka instan tanpa Chrome &amp; bisa jalan offline</small>
+      </div>
+      <div class="install-btns">
+        <button id="btn-install-cta" type="button" class="btn btn-primary btn-sm" style="width:auto">Pasang</button>
+        <button id="btn-install-dismiss" type="button" class="btn-icon-close" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+
+    <div id="file-proto-banner" class="banner warn">
+      <span>&#9888;&#65039;</span>
+      <div>
+        <strong>Dibuka dari file lokal (<code>file://</code>).</strong> Chrome Android menyembunyikan opsi <em>Tambahkan ke layar utama</em> untuk file lokal. Upload paket <code>convert-in-pwa.zip</code> ke <strong>Netlify Drop</strong> (gratis) lalu buka link HTTPS-nya di Chrome supaya tombol <strong>Pasang</strong> langsung muncul.
+      </div>
+    </div>
+
+    <div id="iframe-banner" class="banner warn">
+      <span>&#9888;&#65039;</span>
+      <div>
+        <strong>Sedang dibuka di mode Preview.</strong> Untuk menyimpan hasil audio tanpa diblokir dan memasang aplikasi ke layar utama, buka link HTTPS hasil deploy langsung di <strong>Google Chrome</strong>.
+      </div>
+    </div>
+
+    <div id="status-banner" class="banner" role="status" aria-live="polite">
+      <span id="status-icon"></span>
+      <div id="status-text"></div>
+    </div>
+
+    <!-- Step 1: Pick file -->
+    <section class="card" aria-labelledby="step1-title">
+      <div class="card-title">
+        <span id="step1-title">Pilih File Video / Audio</span>
+        <span class="step-chip">Langkah 1</span>
+      </div>
+
+      <label class="dropzone" id="dropzone">
+        <input id="file-input" type="file" accept="video/*,audio/*,.mp4,.mov,.m4a,.webm,.mkv" />
+        <div class="upload-circle" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <strong>Ketuk untuk pilih video</strong>
+        <span>MP4, MOV, M4A, WebM &bull; Diproses langsung di perangkat</span>
+      </label>
+
+      <div id="decoding-row" class="decoding-row">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Membaca &amp; mendekode trek audio...</span>
+      </div>
+
+      <div id="file-meta" class="file-meta">
+        <div class="file-meta-top">
+          <div id="meta-name" class="file-name"></div>
+          <button id="btn-change-file" type="button" class="btn btn-tonal btn-sm">Ganti</button>
+        </div>
+        <div class="chips">
+          <span id="meta-size" class="chip"></span>
+          <span id="meta-dur" class="chip"></span>
+          <span id="meta-sr" class="chip"></span>
+          <span id="meta-ch" class="chip"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Waveform & Trim -->
+    <section id="trim-card" class="card hidden" aria-labelledby="step2-title">
+      <div class="card-title">
+        <span id="step2-title">Potong Durasi (Opsional)</span>
+        <span class="step-chip">Langkah 2</span>
+      </div>
+
+      <div class="wave-wrap" id="wave-wrap">
+        <canvas id="waveform"></canvas>
+        <div id="mask-left" class="trim-mask" style="left:0;width:0%"></div>
+        <div id="mask-right" class="trim-mask" style="right:0;width:0%"></div>
+        <div id="trim-window" class="trim-window" style="left:0;right:0"></div>
+        <div id="playhead" class="playhead"></div>
+        <div id="handle-start" class="handle" role="slider" aria-label="Batas awal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" style="left:0%">
+          <div class="handle-bar"></div>
+        </div>
+        <div id="handle-end" class="handle" role="slider" aria-label="Batas akhir" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0" style="left:100%">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+
+      <div class="trim-times">
+        <div class="time-box">
+          <label>Mulai</label>
+          <span id="txt-start">00:00.0</span>
+        </div>
+        <div class="time-box">
+          <label>Durasi</label>
+          <span id="txt-clip">00:00.0</span>
+        </div>
+        <div class="time-box">
+          <label>Selesai</label>
+          <span id="txt-end">00:00.0</span>
+        </div>
+      </div>
+
+      <div class="trim-controls">
+        <button id="btn-preview" type="button" class="btn btn-tonal btn-sm" style="flex:1">
+          &#9654; Putar Potongan
+        </button>
+        <button id="btn-reset-trim" type="button" class="btn btn-tonal btn-sm">
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 3: Output settings -->
+    <section id="settings-card" class="card hidden" aria-labelledby="step3-title">
+      <div class="card-title">
+        <span id="step3-title">Pengaturan Output</span>
+        <span class="step-chip">Langkah 3</span>
+      </div>
+
+      <div class="seg-group" role="tablist" aria-label="Format output">
+        <button type="button" class="seg-btn active" data-format="mp3" role="tab" aria-selected="true">MP3 (Kecil)</button>
+        <button type="button" class="seg-btn" data-format="wav" role="tab" aria-selected="false">WAV 16-bit (Lossless)</button>
+      </div>
+
+      <div id="bitrate-wrap" class="field">
+        <label>Bitrate MP3</label>
+        <div class="bitrate-row">
+          <button type="button" class="rate-btn" data-bitrate="128">128k</button>
+          <button type="button" class="rate-btn active" data-bitrate="192">192k</button>
+          <button type="button" class="rate-btn" data-bitrate="256">256k</button>
+          <button type="button" class="rate-btn" data-bitrate="320">320k</button>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <strong>Normalisasi Volume (-0.5 dB)</strong>
+          <small>Biar suara yang pelan jadi lebih jelas tanpa pecah</small>
+        </div>
+        <label class="toggle">
+          <input id="opt-normalize" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="output-name">Nama File Hasil</label>
+        <div class="input-wrap">
+          <input id="output-name" type="text" placeholder="audio_convert_in" autocomplete="off" />
+          <span id="output-ext" class="input-ext">.mp3</span>
+        </div>
+      </div>
+
+      <button id="btn-convert" type="button" class="btn btn-primary">
+        Konversi Sekarang
+      </button>
+
+      <div id="progress-wrap" class="progress-wrap">
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="progress-label">
+          <span id="progress-msg">Memproses...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4: Result & Save -->
+    <section id="result-card" class="card hidden" aria-labelledby="step4-title">
+      <div class="card-title">
+        <span id="step4-title">Hasil Audio Siap</span>
+        <span class="step-chip" style="color:var(--success);background:rgba(142,224,161,0.12)">Selesai</span>
+      </div>
+
+      <div class="chips">
+        <span id="res-name" class="chip" style="color:var(--text)"></span>
+        <span id="res-size" class="chip"></span>
+        <span id="res-dur" class="chip"></span>
+        <span id="res-fmt" class="chip"></span>
+      </div>
+
+      <audio id="player" controls preload="metadata"></audio>
+
+      <div id="output-actions" class="output-actions">
+        <a id="btn-download" class="btn btn-primary" download="audio.mp3" rel="noopener">
+          &#11015; Simpan File
+        </a>
+        <button id="btn-share" type="button" class="btn btn-tonal">
+          Bagikan / Files
+        </button>
+      </div>
+
+      <p class="hint-text">
+        Kalau tombol <strong>Simpan File</strong> tidak memicu unduhan di browser ini, ketuk <strong>Bagikan / Files</strong> atau tekan menu titik tiga (&#8942;) pada pemutar audio di atas lalu pilih <strong>Download</strong>.
+      </p>
+    </section>
+
+    <footer>
+      Convert-in &bull; Semua proses dilakukan lokal di perangkat tanpa upload video ke server
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+
+      const statusBanner = $("status-banner");
+      const statusIcon = $("status-icon");
+      const statusText = $("status-text");
+      const statusBadge = $("status-badge");
+
+      const installCard = $("install-card");
+      const btnInstallTop = $("btn-install-top");
+      const btnInstallCta = $("btn-install-cta");
+      const btnInstallDismiss = $("btn-install-dismiss");
+      const fileProtoBanner = $("file-proto-banner");
+      const iframeBanner = $("iframe-banner");
+
+      const isStandalone = () =>
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      const isHttp = location.protocol.startsWith("http");
+      const isLocalFile = location.protocol === "file:" || location.protocol === "content:";
+
+      // Register Service Worker for installability & offline support
+      if ("serviceWorker" in navigator && isHttp) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js", { scope: "./" })
+            .then(() => {
+              if (isStandalone()) statusBadge.textContent = "Siap Offline";
+            })
+            .catch(() => {});
+        });
+      }
+
+      // Context banners
+      let inIframe = false;
+      try {
+        inIframe = window.self !== window.top;
+      } catch (_) {
+        inIframe = true;
+      }
+      if (inIframe) {
+        iframeBanner.classList.add("show");
+      } else if (isLocalFile) {
+        fileProtoBanner.classList.add("show");
+      }
+
+      // PWA install flow
+      let deferredPrompt = null;
+
+      function updateInstallUI() {
+        if (isStandalone()) {
+          installCard.classList.remove("show");
+          btnInstallTop.classList.add("hidden");
+          statusBadge.textContent = "Siap Offline";
+          return;
+        }
+        if (isHttp && !inIframe) {
+          btnInstallTop.classList.remove("hidden");
+        }
+      }
+
+      updateInstallUI();
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone()) {
+          btnInstallTop.classList.remove("hidden");
+          installCard.classList.add("show");
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        installCard.classList.remove("show");
+        btnInstallTop.classList.add("hidden");
+        statusBadge.textContent = "Terpasang";
+        showStatus("success", "<strong>Convert-in</strong> sudah terpasang di layar utama HP kamu!");
+      });
+
+      async function triggerInstall() {
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (choice && choice.outcome === "accepted") {
+              installCard.classList.remove("show");
+              btnInstallTop.classList.add("hidden");
+            }
+          } catch (_) {}
+          return;
+        }
+        if (isLocalFile) {
+          showStatus(
+            "warn",
+            "File lokal (<code>file://</code>) diblokir Chrome dari fitur <em>Tambahkan ke layar utama</em>. Upload <code>convert-in-pwa.zip</code> ke <strong>Netlify Drop</strong> lalu buka link HTTPS-nya di Chrome."
+          );
+          return;
+        }
+        showStatus(
+          "info",
+          "Untuk memasang manual di Chrome Android: ketuk menu titik tiga (<strong>&#8942;</strong>) di pojok kanan atas &rarr; pilih <strong>Instal aplikasi</strong> atau <strong>Instal dan buat pintasan</strong>."
+        );
+      }
+
+      btnInstallTop.addEventListener("click", triggerInstall);
+      btnInstallCta.addEventListener("click", triggerInstall);
+      btnInstallDismiss.addEventListener("click", () => {
+        installCard.classList.remove("show");
+      });
+
+      // App DOM refs
+      const dropzone = $("dropzone");
+      const fileInput = $("file-input");
+      const decodingRow = $("decoding-row");
+      const fileMeta = $("file-meta");
+      const metaName = $("meta-name");
+      const metaSize = $("meta-size");
+      const metaDur = $("meta-dur");
+      const metaSr = $("meta-sr");
+      const metaCh = $("meta-ch");
+      const btnChangeFile = $("btn-change-file");
+
+      const trimCard = $("trim-card");
+      const waveWrap = $("wave-wrap");
+      const canvas = $("waveform");
+      const maskLeft = $("mask-left");
+      const maskRight = $("mask-right");
+      const trimWindow = $("trim-window");
+      const handleStart = $("handle-start");
+      const handleEnd = $("handle-end");
+      const playhead = $("playhead");
+      const txtStart = $("txt-start");
+      const txtClip = $("txt-clip");
+      const txtEnd = $("txt-end");
+      const btnPreview = $("btn-preview");
+      const btnResetTrim = $("btn-reset-trim");
+
+      const settingsCard = $("settings-card");
+      const bitrateWrap = $("bitrate-wrap");
+      const optNormalize = $("opt-normalize");
+      const outputNameInput = $("output-name");
+      const outputExt = $("output-ext");
+      const btnConvert = $("btn-convert");
+      const progressWrap = $("progress-wrap");
+      const progressBar = $("progress-bar");
+      const progressMsg = $("progress-msg");
+      const progressPct = $("progress-pct");
+
+      const resultCard = $("result-card");
+      const resName = $("res-name");
+      const resSize = $("res-size");
+      const resDur = $("res-dur");
+      const resFmt = $("res-fmt");
+      const player = $("player");
+      const outputActions = $("output-actions");
+      const btnDownload = $("btn-download");
+      const btnShare = $("btn-share");
+
+      // App state
+      let audioCtx = null;
+      let decodedBuffer = null;
+      let trimStartFrac = 0;
+      let trimEndFrac = 1;
+      let activeFormat = "mp3";
+      let activeBitrate = 192;
+      let isEncoding = false;
+
+      let previewSrc = null;
+      let previewRaf = null;
+      let previewStartedAt = 0;
+      let previewOffsetSec = 0;
+      let previewDurSec = 0;
+
+      let lastBlob = null;
+      let lastFileName = "audio.mp3";
+      let lastObjectUrl = null;
+      const staleUrls = [];
+
+      function showStatus(type, htmlMsg) {
+        statusBanner.className = "banner show " + type;
+        statusIcon.textContent =
+          type === "error" ? "\u26D4" :
+          type === "warn" ? "\u26A0\uFE0F" :
+          type === "info" ? "\u2139\uFE0F" : "\u2705";
+        statusText.innerHTML = htmlMsg;
+      }
+
+      function clearStatus() {
+        statusBanner.className = "banner";
+        statusText.innerHTML = "";
+      }
+
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) sec = 0;
+        const m = Math.floor(sec / 60);
+        const s = sec - m * 60;
+        return `${String(m).padStart(2, "0")}:${s.toFixed(1).padStart(4, "0")}`;
+      }
+
+      function fmtBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function sanitizeBaseName(name) {
+        const cleaned = (name || "audio_convert_in")
+          .replace(/\.[^.]+$/, "")
+          .replace(/[\\/:*?"<>|]+/g, "_")
+          .trim();
+        return cleaned || "audio_convert_in";
+      }
+
+      function getAudioContext() {
+        if (!audioCtx || audioCtx.state === "closed") {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        return audioCtx;
+      }
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (f) handleFile(f);
+      });
+
+      btnChangeFile.addEventListener("click", () => {
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      async function handleFile(file) {
+        stopPreview();
+        clearStatus();
+        resultCard.classList.add("hidden");
+        trimCard.classList.add("hidden");
+        settingsCard.classList.add("hidden");
+        fileMeta.classList.remove("show");
+        decodingRow.classList.add("show");
+
+        try {
+          const ctx = getAudioContext();
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const arrayBuf = await file.arrayBuffer();
+          const buf = await ctx.decodeAudioData(arrayBuf.slice(0));
+          decodedBuffer = buf;
+          trimStartFrac = 0;
+          trimEndFrac = 1;
+
+          metaName.textContent = file.name;
+          metaSize.textContent = fmtBytes(file.size);
+          metaDur.textContent = fmtTime(buf.duration);
+          metaSr.textContent = `${(buf.sampleRate / 1000).toFixed(1).replace(/\.0$/, "")} kHz`;
+          metaCh.textContent = buf.numberOfChannels === 1 ? "Mono" : "Stereo";
+          fileMeta.classList.add("show");
+
+          outputNameInput.value = sanitizeBaseName(file.name);
+          trimCard.classList.remove("hidden");
+          settingsCard.classList.remove("hidden");
+
+          drawWaveform();
+          updateTrimUI();
+        } catch (err) {
+          decodedBuffer = null;
+          showStatus(
+            "error",
+            `File tidak bisa didekode di browser ini. Pastikan videonya memiliki trek audio yang didukung (misalnya MP4/AAC, M4A, atau WebM). <br><small>${String(err && err.message ? err.message : err)}</small>`
+          );
+        } finally {
+          decodingRow.classList.remove("show");
+        }
+      }
+
+      function drawWaveform() {
+        if (!decodedBuffer) return;
+        const rect = waveWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(80, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+
+        const c = canvas.getContext("2d");
+        c.scale(dpr, dpr);
+        c.clearRect(0, 0, w, h);
+
+        const ch0 = decodedBuffer.getChannelData(0);
+        const ch1 = decodedBuffer.numberOfChannels > 1 ? decodedBuffer.getChannelData(1) : null;
+        const step = Math.max(1, Math.floor(ch0.length / w));
+        const mid = h / 2;
+
+        c.fillStyle = "rgba(168, 199, 250, 0.22)";
+        c.fillRect(0, mid - 0.5, w, 1);
+
+        c.fillStyle = "#7fcfff";
+        const barW = 2;
+        for (let x = 0; x < w; x += 3) {
+          const start = Math.floor((x / w) * ch0.length);
+          const end = Math.min(ch0.length, start + step * 3);
+          let maxAbs = 0;
+          for (let i = start; i < end; i += Math.max(1, Math.floor((end - start) / 64))) {
+            const v = ch1 ? 0.5 * (Math.abs(ch0[i]) + Math.abs(ch1[i])) : Math.abs(ch0[i]);
+            if (v > maxAbs) maxAbs = v;
+          }
+          const barH = Math.max(3, maxAbs * (h * 0.86));
+          c.fillRect(x, mid - barH / 2, barW, barH);
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        if (decodedBuffer) drawWaveform();
+      });
+
+      function updateTrimUI() {
+        if (!decodedBuffer) return;
+        const sPct = trimStartFrac * 100;
+        const ePct = trimEndFrac * 100;
+        maskLeft.style.width = `${sPct}%`;
+        maskRight.style.width = `${100 - ePct}%`;
+        trimWindow.style.left = `${sPct}%`;
+        trimWindow.style.right = `${100 - ePct}%`;
+        handleStart.style.left = `${sPct}%`;
+        handleEnd.style.left = `${ePct}%`;
+        handleStart.setAttribute("aria-valuenow", String(Math.round(sPct)));
+        handleEnd.setAttribute("aria-valuenow", String(Math.round(ePct)));
+
+        const dur = decodedBuffer.duration;
+        const sSec = trimStartFrac * dur;
+        const eSec = trimEndFrac * dur;
+        txtStart.textContent = fmtTime(sSec);
+        txtEnd.textContent = fmtTime(eSec);
+        txtClip.textContent = fmtTime(Math.max(0, eSec - sSec));
+      }
+
+      function bindHandle(el, isStart) {
+        let dragging = false;
+        const minGap = 0.02;
+
+        el.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (!dragging || !decodedBuffer) return;
+          const rect = waveWrap.getBoundingClientRect();
+          const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          if (isStart) {
+            trimStartFrac = Math.min(frac, trimEndFrac - minGap);
+          } else {
+            trimEndFrac = Math.max(frac, trimStartFrac + minGap);
+          }
+          updateTrimUI();
+        });
+
+        const endDrag = () => { dragging = false; };
+        el.addEventListener("pointerup", endDrag);
+        el.addEventListener("pointercancel", endDrag);
+
+        el.addEventListener("keydown", (e) => {
+          if (!decodedBuffer) return;
+          const delta = e.key === "ArrowLeft" ? -0.01 : e.key === "ArrowRight" ? 0.01 : 0;
+          if (!delta) return;
+          e.preventDefault();
+          if (isStart) {
+            trimStartFrac = Math.min(trimEndFrac - minGap, Math.max(0, trimStartFrac + delta));
+          } else {
+            trimEndFrac = Math.max(trimStartFrac + minGap, Math.min(1, trimEndFrac + delta));
+          }
+          updateTrimUI();
+        });
+      }
+
+      bindHandle(handleStart, true);
+      bindHandle(handleEnd, false);
+
+      btnResetTrim.addEventListener("click", () => {
+        stopPreview();
+        trimStartFrac = 0;
+        trimEndFrac = 1;
+        updateTrimUI();
+      });
+
+      function stopPreview() {
+        if (previewSrc) {
+          try { previewSrc.stop(); } catch (_) {}
+          previewSrc.disconnect();
+          previewSrc = null;
+        }
+        if (previewRaf) {
+          cancelAnimationFrame(previewRaf);
+          previewRaf = null;
+        }
+        playhead.classList.remove("show");
+        btnPreview.innerHTML = "&#9654; Putar Potongan";
+      }
+
+      btnPreview.addEventListener("click", async () => {
+        if (!decodedBuffer) return;
+        if (previewSrc) {
+          stopPreview();
+          return;
+        }
+        try {
+          const ctx = getAudioContext();
+          if (ctx.state === "suspended") await ctx.resume();
+
+          previewOffsetSec = trimStartFrac * decodedBuffer.duration;
+          previewDurSec = Math.max(0.1, (trimEndFrac - trimStartFrac) * decodedBuffer.duration);
+
+          const src = ctx.createBufferSource();
+          src.buffer = decodedBuffer;
+          src.connect(ctx.destination);
+          src.onended = () => stopPreview();
+          previewSrc = src;
+          previewStartedAt = ctx.currentTime;
+          src.start(0, previewOffsetSec, previewDurSec);
+
+          btnPreview.innerHTML = "&#9632; Berhenti";
+          playhead.classList.add("show");
+
+          const tick = () => {
+            if (!previewSrc) return;
+            const elapsed = ctx.currentTime - previewStartedAt;
+            const frac = (previewOffsetSec + elapsed) / decodedBuffer.duration;
+            playhead.style.left = `${Math.min(100, Math.max(0, frac * 100))}%`;
+            if (elapsed < previewDurSec) {
+              previewRaf = requestAnimationFrame(tick);
+            }
+          };
+          previewRaf = requestAnimationFrame(tick);
+        } catch (_) {
+          showStatus("warn", "Tidak bisa memutar pratinjau audio.");
+        }
+      });
+
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFormat = btn.dataset.format;
+          document.querySelectorAll(".seg-btn").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          bitrateWrap.style.display = activeFormat === "mp3" ? "flex" : "none";
+          outputExt.textContent = "." + activeFormat;
+        });
+      });
+
+      document.querySelectorAll(".rate-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeBitrate = Number(btn.dataset.bitrate);
+          document.querySelectorAll(".rate-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+        });
+      });
+
+      function setProgress(pct, msg) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        progressBar.style.width = `${clamped}%`;
+        progressPct.textContent = `${clamped}%`;
+        if (msg) progressMsg.textContent = msg;
+      }
+
+      const yieldUI = () => new Promise((r) => setTimeout(r, 0));
+
+      function extractTrimmedChannels(buffer, startFrac, endFrac, normalize) {
+        const total = buffer.length;
+        const sIdx = Math.max(0, Math.floor(startFrac * total));
+        const eIdx = Math.min(total, Math.ceil(endFrac * total));
+        const len = Math.max(1, eIdx - sIdx);
+        const nCh = Math.min(2, buffer.numberOfChannels);
+        const channels = [];
+
+        for (let c = 0; c < nCh; c++) {
+          channels.push(new Float32Array(buffer.getChannelData(c).subarray(sIdx, eIdx)));
+        }
+
+        if (normalize) {
+          let peak = 0;
+          for (let c = 0; c < nCh; c++) {
+            const d = channels[c];
+            for (let i = 0; i < d.length; i++) {
+              const a = Math.abs(d[i]);
+              if (a > peak) peak = a;
+            }
+          }
+          const targetPeak = Math.pow(10, -0.5 / 20);
+          if (peak > 1e-5) {
+            const gain = targetPeak / peak;
+            for (let c = 0; c < nCh; c++) {
+              const d = channels[c];
+              for (let i = 0; i < d.length; i++) {
+                d[i] = Math.max(-1, Math.min(1, d[i] * gain));
+              }
+            }
+          }
+        }
+        return { channels, sampleRate: buffer.sampleRate, length: len };
+      }
+
+      function floatToInt16(f32) {
+        const out = new Int16Array(f32.length);
+        for (let i = 0; i < f32.length; i++) {
+          const s = Math.max(-1, Math.min(1, f32[i]));
+          out[i] = s < 0 ? s * 32768 : s * 32767;
+        }
+        return out;
+      }
+
+      function encodeWavBlob(channels, sampleRate) {
+        const nCh = channels.length;
+        const len = channels[0].length;
+        const dataBytes = len * nCh * 2;
+        const buf = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(buf);
+
+        const writeStr = (off, s) => {
+          for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+        };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, nCh, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * nCh * 2, true);
+        view.setUint16(32, nCh * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, dataBytes, true);
+
+        let off = 44;
+        for (let i = 0; i < len; i++) {
+          for (let c = 0; c < nCh; c++) {
+            const s = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(off, s < 0 ? s * 32768 : s * 32767, true);
+            off += 2;
+          }
+        }
+        return new Blob([buf], { type: "audio/wav" });
+      }
+
+      async function encodeMp3Blob(channels, sampleRate, bitrate) {
+        if (typeof window.lamejs === "undefined" || typeof window.lamejs.Mp3Encoder !== "function") {
+          throw new Error("LAMEJS_UNAVAILABLE");
+        }
+        const nCh = channels.length;
+        const encoder = new window.lamejs.Mp3Encoder(nCh, sampleRate, bitrate);
+        const left = floatToInt16(channels[0]);
+        const right = nCh > 1 ? floatToInt16(channels[1]) : null;
+        const total = left.length;
+        const block = 1152;
+        const batchBlocks = 24;
+        const chunks = [];
+
+        for (let i = 0; i < total; i += block * batchBlocks) {
+          const endBatch = Math.min(total, i + block * batchBlocks);
+          for (let j = i; j < endBatch; j += block) {
+            const lSub = left.subarray(j, Math.min(j + block, total));
+            const mp3buf = nCh > 1
+              ? encoder.encodeBuffer(lSub, right.subarray(j, Math.min(j + block, total)))
+              : encoder.encodeBuffer(lSub);
+            if (mp3buf.length > 0) chunks.push(new Uint8Array(mp3buf));
+          }
+          setProgress((endBatch / total) * 95, "Mengonversi ke MP3...");
+          await yieldUI();
+        }
+        const tail = encoder.flush();
+        if (tail.length > 0) chunks.push(new Uint8Array(tail));
+        return new Blob(chunks, { type: "audio/mpeg" });
+      }
+
+      btnConvert.addEventListener("click", async () => {
+        if (!decodedBuffer || isEncoding) return;
+        stopPreview();
+        clearStatus();
+        isEncoding = true;
+        btnConvert.disabled = true;
+        progressWrap.classList.add("show");
+        setProgress(5, "Menyiapkan audio...");
+        await yieldUI();
+
+        try {
+          const { channels, sampleRate, length } = extractTrimmedChannels(
+            decodedBuffer,
+            trimStartFrac,
+            trimEndFrac,
+            optNormalize.checked
+          );
+          const clipDur = length / sampleRate;
+          let usedFmt = activeFormat;
+          let blob = null;
+
+          if (activeFormat === "mp3") {
+            try {
+              blob = await encodeMp3Blob(channels, sampleRate, activeBitrate);
+            } catch (_) {
+              usedFmt = "wav";
+              setProgress(70, "Encoder MP3 offline, beralih ke WAV...");
+              await yieldUI();
+              blob = encodeWavBlob(channels, sampleRate);
+              showStatus(
+                "warn",
+                "Library MP3 (<code>lamejs</code>) belum ter-cache atau sedang offline. Hasil otomatis disimpan sebagai <strong>WAV 16-bit PCM</strong> tanpa mengurangi kualitas."
+              );
+            }
+          } else {
+            setProgress(50, "Menyusun file WAV...");
+            await yieldUI();
+            blob = encodeWavBlob(channels, sampleRate);
+          }
+
+          setProgress(100, "Selesai!");
+          const baseName = sanitizeBaseName(outputNameInput.value);
+          const fileName = `${baseName}.${usedFmt}`;
+
+          if (lastObjectUrl) {
+            staleUrls.push(lastObjectUrl);
+            if (staleUrls.length > 4) {
+              URL.revokeObjectURL(staleUrls.shift());
+            }
+          }
+          lastBlob = blob;
+          lastFileName = fileName;
+          lastObjectUrl = URL.createObjectURL(blob);
+
+          player.src = lastObjectUrl;
+          btnDownload.href = lastObjectUrl;
+          btnDownload.download = fileName;
+
+          resName.textContent = fileName;
+          resSize.textContent = fmtBytes(blob.size);
+          resDur.textContent = fmtTime(clipDur);
+          resFmt.textContent = usedFmt === "mp3"
+            ? `MP3 ${activeBitrate} kbps`
+            : `WAV 16-bit ${Math.round(sampleRate / 1000)} kHz`;
+
+          const canShareFile = (() => {
+            try {
+              if (!navigator.share || !navigator.canShare) return false;
+              const testFile = new File([blob], fileName, { type: blob.type });
+              return navigator.canShare({ files: [testFile] });
+            } catch (_) {
+              return false;
+            }
+          })();
+
+          btnShare.style.display = canShareFile ? "inline-flex" : "none";
+          outputActions.classList.toggle("single", !canShareFile);
+
+          resultCard.classList.remove("hidden");
+          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+          showStatus("error", `Gagal mengonversi audio: ${String(err && err.message ? err.message : err)}`);
+        } finally {
+          isEncoding = false;
+          btnConvert.disabled = false;
+        }
+      });
+
+      btnDownload.addEventListener("click", (e) => {
+        if (!lastBlob || !lastObjectUrl) {
+          e.preventDefault();
+          return;
+        }
+        setTimeout(() => {
+          showStatus(
+            "success",
+            `Perintah simpan <strong>${lastFileName}</strong> dikirim. Cek folder <strong>Download</strong>. Jika tidak muncul, pakai tombol <strong>Bagikan / Files</strong> atau titik tiga (&#8942;) di pemutar audio.`
+          );
+        }, 250);
+      });
+
+      btnShare.addEventListener("click", async () => {
+        if (!lastBlob) return;
+        try {
+          const file = new File([lastBlob], lastFileName, { type: lastBlob.type });
+          await navigator.share({ files: [file], title: lastFileName });
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showStatus("warn", "Menu berbagi tidak tersedia di browser ini. Coba tekan tombol Simpan File atau titik tiga (&#8942;) pada pemutar audio.");
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
