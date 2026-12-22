@@ -1,4 +1,4 @@
-const CACHE_NAME = "convert-in-v1";
+const CACHE_NAME = "convert-in-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
